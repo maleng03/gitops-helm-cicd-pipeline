@@ -1,0 +1,31 @@
+{{- if .Values.postUpgradeHook.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "webapp.fullname" . }}-post-upgrade-{{ .Release.Revision }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: health-check
+          image: busybox:1.35
+          command:
+            - sh
+            - -c
+            - |
+              echo "Post-deploy health check running..."
+              sleep 10
+              wget -qO- http://{{ include "webapp.fullname" . }}/health >/dev/null 2>&1
+              if [ $? -eq 0 ]; then
+                echo "Health check PASSED"
+                exit 0
+              else
+                echo "Health check FAILED"
+                exit 1
+              fi
+{{- end }}

@@ -1,0 +1,7 @@
+replicaCount: 1
+environment: development
+message: "Hello from DEV!"
+image:
+  tag: "1.25"
+service:
+  nodePort: 30400
